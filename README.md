@@ -1,0 +1,137 @@
+# Travel Planner API
+
+A small CRUD service that helps travellers plan trips and collect places they want
+to visit. A **project** is a collection of **places**; places are imported from the
+[Art Institute of Chicago API](https://api.artic.edu/docs/) and validated before they
+are stored. Travellers can add notes to a place, mark it as visited, and once every
+place in a project is visited, the project is automatically marked as **completed**.
+
+## Tech stack
+
+- **Python** + **FastAPI**
+- **SQLAlchemy** ORM with **SQLite**
+- **Pydantic** for request/response validation
+- **httpx** for the third-party API integration
+- **Pytest** for the test suite
+
+## Features
+
+- Full CRUD for travel projects
+- Create a project together with its places in a single request
+- Add / list / get / update places within a project
+- Mark a place as visited and update its notes
+- Validation against the Art Institute API before a place is stored
+- Business rules:
+  - Maximum 10 places per project
+  - The same place cannot be added to a project twice
+  - A project cannot be deleted while any of its places is marked as visited
+  - A project is completed automatically once all of its places are visited
+
+## Project structure
+
+```
+travel_planner/
+├── app/
+│   ├── routers/
+│   │   ├── projects.py     # /projects endpoints
+│   │   └── places.py       # /projects/{id}/places endpoints
+│   ├── artic.py            # Art Institute API client
+│   ├── crud.py             # database operations and business rules
+│   ├── database.py         # engine, session, get_db dependency
+│   ├── main.py             # app setup and exception handlers
+│   ├── models.py           # SQLAlchemy models
+│   └── schemas.py          # Pydantic schemas
+├── tests/
+│   └── test_api.py
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
+```
+
+## Running locally
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate           # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+The API is then available at `http://127.0.0.1:8000`.
+
+## Running with Docker
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://127.0.0.1:8000`.
+
+## API documentation
+
+FastAPI generates interactive OpenAPI documentation automatically:
+
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+- **ReDoc:** `http://127.0.0.1:8000/redoc`
+- **OpenAPI schema (JSON):** `http://127.0.0.1:8000/openapi.json`
+
+## Endpoints
+
+| Method | Path                                      | Description                          |
+|--------|-------------------------------------------|--------------------------------------|
+| GET    | `/projects`                               | List all projects                    |
+| POST   | `/projects`                               | Create a project (with optional places) |
+| GET    | `/projects/{project_id}`                  | Get a single project                 |
+| PATCH  | `/projects/{project_id}`                  | Update a project                     |
+| DELETE | `/projects/{project_id}`                  | Delete a project                     |
+| GET    | `/projects/{project_id}/places`           | List places of a project             |
+| POST   | `/projects/{project_id}/places`           | Add a place to a project             |
+| GET    | `/projects/{project_id}/places/{place_id}`| Get a single place                   |
+| PATCH  | `/projects/{project_id}/places/{place_id}`| Update notes / mark as visited       |
+
+## Example requests
+
+Create a project with two places (external IDs are Art Institute artwork IDs):
+
+```bash
+curl -X POST http://127.0.0.1:8000/projects \
+  -H "Content-Type: application/json" \
+  -d '{
+        "name": "Chicago Art Trip",
+        "description": "Museums to visit",
+        "start_date": "2026-08-01",
+        "places": [{"external_id": "28560"}, {"external_id": "27992"}]
+      }'
+```
+
+Add a place to an existing project:
+
+```bash
+curl -X POST http://127.0.0.1:8000/projects/1/places \
+  -H "Content-Type: application/json" \
+  -d '{"external_id": "20684"}'
+```
+
+Mark a place as visited:
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/projects/1/places/1 \
+  -H "Content-Type: application/json" \
+  -d '{"visited": true}'
+```
+
+## Running the tests
+
+```bash
+pytest
+```
+
+The tests use a separate in-memory database and a mocked Art Institute client, so they
+run quickly and do not require network access.
+
+## Notes
+
+- The database schema is created automatically on startup (`Base.metadata.create_all`).
+  For a production project this would be replaced by migrations (e.g. Alembic).
+- SQLite is used for simplicity; the storage layer is behind SQLAlchemy and could be
+  swapped for another database with minimal changes.
