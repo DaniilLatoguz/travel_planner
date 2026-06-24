@@ -4,7 +4,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import ProjectStatus
 
-
 # ---------- Places ----------
 
 class PlaceCreate(BaseModel):

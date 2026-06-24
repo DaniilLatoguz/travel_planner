@@ -1,9 +1,16 @@
-from datetime import datetime, timezone
 import enum
+from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Column, Integer, String, Boolean, Date, DateTime,
-    ForeignKey, Enum, UniqueConstraint,
+    Boolean,
+    Column,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -23,7 +30,9 @@ class Project(Base):
     description = Column(String, nullable=True)
     start_date = Column(Date, nullable=True)
     status = Column(Enum(ProjectStatus), default=ProjectStatus.active, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    created_at = Column(DateTime,
+                        default=lambda: datetime.now(timezone.utc),
+                        nullable=False)
 
     places = relationship(
         "Place",

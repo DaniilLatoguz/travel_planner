@@ -65,7 +65,8 @@ def test_create_project_minimal(client):
 def test_create_project_with_places(client):
     response = client.post(
         "/projects",
-        json={"name": "Italy", "places": [{"external_id": "100"}, {"external_id": "200"}]},
+        json={"name": "Italy", "places": [{"external_id": "100"},
+                                          {"external_id": "200"}]},
     )
     assert response.status_code == 201
     data = response.json()
@@ -119,7 +120,8 @@ def test_cannot_exceed_place_limit(client):
     project_id = client.post("/projects", json={"name": "Big"}).json()["id"]
     for i in range(10):
         assert (
-            client.post(f"/projects/{project_id}/places", json={"external_id": str(i)}).status_code
+            client.post(f"/projects/{project_id}/places",
+                        json={"external_id": str(i)}).status_code
             == 201
         )
     response = client.post(f"/projects/{project_id}/places", json={"external_id": "10"})

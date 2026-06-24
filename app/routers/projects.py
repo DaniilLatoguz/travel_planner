@@ -7,9 +7,13 @@ from app.database import get_db
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 
-@router.post("", response_model=schemas.ProjectRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "", response_model=schemas.ProjectRead, status_code=status.HTTP_201_CREATED
+)
 def create_project(payload: schemas.ProjectCreate, db: Session = Depends(get_db)):
-    """Create a project, optionally with an initial list of places."""
+    """
+    Create a project, optionally with an initial list of places.
+    """
     return crud.create_project(db, payload)
 
 

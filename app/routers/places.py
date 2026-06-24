@@ -7,9 +7,14 @@ from app.database import get_db
 router = APIRouter(prefix="/projects/{project_id}/places", tags=["places"])
 
 
-@router.post("", response_model=schemas.PlaceRead, status_code=status.HTTP_201_CREATED)
-def add_place(project_id: int, payload: schemas.PlaceCreate, db: Session = Depends(get_db)):
-    """Add a place to an existing project (validated against the Art Institute API)."""
+@router.post("", response_model=schemas.PlaceRead,
+             status_code=status.HTTP_201_CREATED)
+def add_place(project_id: int,
+              payload: schemas.PlaceCreate,
+              db: Session = Depends(get_db)):
+    """
+    Add a place to an existing project (validated against the Art Institute API).
+    """
     project = crud.get_project(db, project_id)
     if project is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Project not found")
@@ -36,7 +41,9 @@ def get_place(project_id: int, place_id: int, db: Session = Depends(get_db)):
 
 @router.patch("/{place_id}", response_model=schemas.PlaceRead)
 def update_place(
-    project_id: int, place_id: int, payload: schemas.PlaceUpdate, db: Session = Depends(get_db)
+    project_id: int,
+        place_id: int, payload: schemas.PlaceUpdate,
+        db: Session = Depends(get_db)
 ):
     """Update a place's notes and/or mark it as visited."""
     place = crud.get_place(db, project_id, place_id)

@@ -8,25 +8,35 @@ MAX_PLACES_PER_PROJECT = 10
 # ---------- Domain exceptions ----------
 
 class PlaceNotFoundInAPIError(Exception):
-    """Raised when an external_id does not match any artwork in the Art Institute API."""
+    """
+    Raised when an external_id does not match any artwork in the Art Institute API.
+    """
 
 
 class DuplicatePlaceError(Exception):
-    """Raised when a place with the same external_id already exists in the project."""
+    """
+    Raised when a place with the same external_id already exists in the project.
+    """
 
 
 class PlaceLimitError(Exception):
-    """Raised when adding a place would exceed the maximum number of places per project."""
+    """
+    Raised when adding a place would exceed the maximum number of places per project.
+    """
 
 
 class ProjectHasVisitedPlacesError(Exception):
-    """Raised when trying to delete a project that has at least one visited place."""
+    """
+    Raised when trying to delete a project that has at least one visited place.
+    """
 
 
 # ---------- Helpers ----------
 
 def _sync_project_status(project: models.Project) -> None:
-    """Mark the project as completed when all its places are visited, otherwise active."""
+    """
+    Mark the project as completed when all its places are visited, otherwise active.
+    """
     if project.places and all(place.visited for place in project.places):
         project.status = models.ProjectStatus.completed
     else:

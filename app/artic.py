@@ -4,7 +4,10 @@ ARTIC_BASE_URL = "https://api.artic.edu/api/v1"
 
 
 class ArticAPIError(Exception):
-    """Raised when the Art Institute API is unavailable or returns an unexpected error."""
+    """
+    Raised when the Art Institute API is unavailable
+    or returns an unexpected error.
+    """
 
 
 def get_artwork(external_id: str) -> dict | None:
