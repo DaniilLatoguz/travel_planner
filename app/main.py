@@ -6,11 +6,7 @@ from app import (  # noqa: F401  (imported so tables register on Base.metadata)
     models,
 )
 from app.artic import ArticAPIError
-from app.database import Base, engine
 from app.routers import places, projects
-
-# Create database tables on startup.
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Travel Planner API", version="1.0.0")
 

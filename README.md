@@ -54,6 +54,7 @@ travel_planner/
 python3 -m venv .venv
 source .venv/bin/activate           # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+alembic upgrade head                 # create the database schema
 uvicorn app.main:app --reload
 ```
 
@@ -129,9 +130,18 @@ pytest
 The tests use a separate in-memory database and a mocked Art Institute client, so they
 run quickly and do not require network access.
 
-## Notes
+## Database migrations
 
-- The database schema is created automatically on startup (`Base.metadata.create_all`).
-  For a production project this would be replaced by migrations (e.g. Alembic).
-- SQLite is used for simplicity; the storage layer is behind SQLAlchemy and could be
-  swapped for another database with minimal changes.
+The database schema is managed with **Alembic**. After installing the
+dependencies, create the schema with:
+
+```bash
+alembic upgrade head
+```
+
+To create a new migration after changing the models:
+
+```bash
+alembic revision --autogenerate -m "Describe your change"
+alembic upgrade head
+```
