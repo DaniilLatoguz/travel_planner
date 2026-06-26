@@ -31,21 +31,27 @@ place in a project is visited, the project is automatically marked as **complete
 
 ```
 travel_planner/
-├── app/
-│   ├── routers/
-│   │   ├── projects.py     # /projects endpoints
-│   │   └── places.py       # /projects/{id}/places endpoints
-│   ├── artic.py            # Art Institute API client
-│   ├── crud.py             # database operations and business rules
-│   ├── database.py         # engine, session, get_db dependency
-│   ├── main.py             # app setup and exception handlers
-│   ├── models.py           # SQLAlchemy models
-│   └── schemas.py          # Pydantic schemas
-├── tests/
-│   └── test_api.py
-├── Dockerfile
-├── docker-compose.yml
-└── requirements.txt
+|-- alembic/
+|   |-- versions/           # migration scripts
+|   `-- env.py              # Alembic configuration
+|-- app/
+|   |-- routers/
+|   |   |-- projects.py     # /projects endpoints
+|   |   `-- places.py       # /projects/{id}/places endpoints
+|   |-- artic.py            # Art Institute API client
+|   |-- config.py           # settings loaded from environment
+|   |-- crud.py             # database operations and business rules
+|   |-- database.py         # engine, session, get_db dependency
+|   |-- main.py             # app setup and exception handlers
+|   |-- models.py           # SQLAlchemy models
+|   `-- schemas.py          # Pydantic schemas
+|-- tests/
+|   `-- test_api.py
+|-- .env.example
+|-- alembic.ini
+|-- Dockerfile
+|-- docker-compose.yml
+`-- requirements.txt
 ```
 
 ## Running locally
