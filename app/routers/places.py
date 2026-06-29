@@ -9,7 +9,7 @@ router = APIRouter(prefix="/projects/{project_id}/places", tags=["places"])
 
 @router.post("", response_model=schemas.PlaceRead,
              status_code=status.HTTP_201_CREATED)
-def add_place(project_id: int,
+async def add_place(project_id: int,
               payload: schemas.PlaceCreate,
               db: Session = Depends(get_db)):
     """
@@ -18,7 +18,7 @@ def add_place(project_id: int,
     project = crud.get_project(db, project_id)
     if project is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Project not found")
-    return crud.add_place_to_project(db, project, payload)
+    return await crud.add_place_to_project(db, project, payload)
 
 
 @router.get("", response_model=list[schemas.PlaceRead])

@@ -40,7 +40,7 @@ def setup_database():
 def mock_artwork(monkeypatch):
     """Replace the external API call so tests are fast and do not hit the network."""
 
-    def fake_get_artwork(external_id: str):
+    async def fake_get_artwork(external_id: str):
         if external_id == "missing":
             return None
         return {"id": external_id, "title": f"Artwork {external_id}"}

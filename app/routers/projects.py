@@ -10,11 +10,11 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 @router.post(
     "", response_model=schemas.ProjectRead, status_code=status.HTTP_201_CREATED
 )
-def create_project(payload: schemas.ProjectCreate, db: Session = Depends(get_db)):
+async def create_project(payload: schemas.ProjectCreate, db: Session = Depends(get_db)):
     """
     Create a project, optionally with an initial list of places.
     """
-    return crud.create_project(db, payload)
+    return await crud.create_project(db, payload)
 
 
 @router.get("", response_model=list[schemas.ProjectRead])

@@ -55,7 +55,7 @@ def list_projects(db: Session) -> list[models.Project]:
     return db.query(models.Project).all()
 
 
-def create_project(db: Session, payload: schemas.ProjectCreate) -> models.Project:
+async def create_project(db: Session, payload: schemas.ProjectCreate) -> models.Project:
     """
     Create a project, optionally with an initial set of places.
 
@@ -70,7 +70,7 @@ def create_project(db: Session, payload: schemas.ProjectCreate) -> models.Projec
             raise DuplicatePlaceError(place.external_id)
         seen_external_ids.add(place.external_id)
 
-        artwork = artic.get_artwork(place.external_id)  # may raise ArticAPIError
+        artwork = await artic.get_artwork(place.external_id)  # may raise ArticAPIError
         if artwork is None:
             raise PlaceNotFoundInAPIError(place.external_id)
         validated_places.append((place.external_id, artwork.get("title")))
@@ -129,7 +129,7 @@ def list_places(db: Session, project_id: int) -> list[models.Place]:
     return db.query(models.Place).filter(models.Place.project_id == project_id).all()
 
 
-def add_place_to_project(
+async def add_place_to_project(
     db: Session, project: models.Project, payload: schemas.PlaceCreate
 ) -> models.Place:
     """
@@ -144,7 +144,7 @@ def add_place_to_project(
     if any(place.external_id == payload.external_id for place in project.places):
         raise DuplicatePlaceError(payload.external_id)
 
-    artwork = artic.get_artwork(payload.external_id)  # may raise ArticAPIError
+    artwork = await artic.get_artwork(payload.external_id)  # may raise ArticAPIError
     if artwork is None:
         raise PlaceNotFoundInAPIError(payload.external_id)
 

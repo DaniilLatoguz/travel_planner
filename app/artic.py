@@ -10,7 +10,7 @@ class ArticAPIError(Exception):
     """
 
 
-def get_artwork(external_id: str) -> dict | None:
+async def get_artwork(external_id: str) -> dict | None:
     """
     Fetch a single artwork by ID from the Art Institute API.
 
@@ -23,7 +23,10 @@ def get_artwork(external_id: str) -> dict | None:
     """
     url = f"{ARTIC_BASE_URL}/artworks/{external_id}"
     try:
-        response = httpx.get(url, params={"fields": "id,title"}, timeout=10.0)
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                url, params={"fields": "id,title"}, timeout=10.0
+                                        )
     except httpx.RequestError as exc:
         raise ArticAPIError(f"Art Institute API is unreachable: {exc}") from exc
 
