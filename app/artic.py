@@ -2,6 +2,7 @@ import httpx
 
 ARTIC_BASE_URL = "https://api.artic.edu/api/v1"
 
+_artwork_cache: dict[str, dict | None] = {}
 
 class ArticAPIError(Exception):
     """
@@ -22,15 +23,19 @@ async def get_artwork(external_id: str) -> dict | None:
         ArticAPIError: if the API is unreachable or returns an error.
     """
     url = f"{ARTIC_BASE_URL}/artworks/{external_id}"
+    if external_id in _artwork_cache:
+        return _artwork_cache[external_id]
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 url, params={"fields": "id,title"}, timeout=10.0
-                                        )
+            )
     except httpx.RequestError as exc:
         raise ArticAPIError(f"Art Institute API is unreachable: {exc}") from exc
 
     if response.status_code == 404:
+        _artwork_cache[external_id] = None
         return None
     if response.status_code != 200:
         raise ArticAPIError(
@@ -39,5 +44,7 @@ async def get_artwork(external_id: str) -> dict | None:
 
     data = response.json().get("data")
     if not data:
+        _artwork_cache[external_id] = None
         return None
+    _artwork_cache[external_id] = data
     return data

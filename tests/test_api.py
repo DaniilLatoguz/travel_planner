@@ -39,6 +39,7 @@ def setup_database():
 @pytest.fixture(autouse=True)
 def mock_artwork(monkeypatch):
     """Replace the external API call so tests are fast and do not hit the network."""
+    artic._artwork_cache.clear()
 
     async def fake_get_artwork(external_id: str):
         if external_id == "missing":

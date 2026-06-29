@@ -9,10 +9,11 @@ place in a project is visited, the project is automatically marked as **complete
 ## Tech stack
 
 - **Python** + **FastAPI**
-- **SQLAlchemy** ORM with **SQLite**
-- **Pydantic** for request/response validation
-- **httpx** for the third-party API integration
+- **SQLAlchemy** ORM with **SQLite**, schema managed by **Alembic** migrations
+- **Pydantic** + **pydantic-settings** for validation and configuration
+- **httpx** (async) for the third-party API integration, with in-memory caching
 - **Pytest** for the test suite
+- **Docker** / **docker-compose** for containerized runs
 
 ## Features
 
@@ -21,6 +22,7 @@ place in a project is visited, the project is automatically marked as **complete
 - Add / list / get / update places within a project
 - Mark a place as visited and update its notes
 - Validation against the Art Institute API before a place is stored
+- Asynchronous calls to the external API, with in-memory caching of responses
 - Business rules:
   - Maximum 10 places per project
   - The same place cannot be added to a project twice
@@ -151,3 +153,10 @@ To create a new migration after changing the models:
 alembic revision --autogenerate -m "Describe your change"
 alembic upgrade head
 ```
+
+## Caching
+
+Responses from the Art Institute API are cached in memory by `external_id`, so
+repeated lookups for the same artwork do not trigger duplicate network calls.
+The cache lives for the lifetime of the process; for a production, multi-process
+deployment it could be replaced with a shared cache such as Redis.
