@@ -1,3 +1,4 @@
+![CI](https://github.com/DaniilLatoguz/travel_planner/actions/workflows/ci.yml/badge.svg)
 # Travel Planner API
 
 A small CRUD service that helps travellers plan trips and collect places they want
